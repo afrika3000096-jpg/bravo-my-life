@@ -1,0 +1,2 @@
+PORT=3000
+GEMINI_API_KEY=여기_부분에_발급받으신_Gemini_API_키를_넣으세요

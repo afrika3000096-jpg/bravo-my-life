@@ -1,0 +1,40 @@
+// ── AI 일기 (Gemini 백엔드 연동 버전) ──
+async function askAI() {
+  const text = document.getElementById('diaryText').value;
+  const resp = document.getElementById('aiResponse');
+  
+  if (!text.trim()) {
+    alert("일기 내용을 입력해 주세요.");
+    return;
+  }
+
+  resp.style.display = 'block';
+  resp.innerHTML = '<span style="color:var(--text-light)">🌸 제미나이 AI 작가가 일기를 이어 쓰고 있어요...</span>';
+  
+  try {
+    // ⚠️ 배포하신 본인의 Render 주소로 변경하세요. (예: https://my-app.onrender.com/api/ask-ai)
+    const BACKEND_URL = "https://your-render-app-name.onrender.com/api/ask-ai"; 
+    
+    const res = await fetch(BACKEND_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: text })
+    });
+
+    if (!res.ok) {
+      throw new Error("서버 응답 오류");
+    }
+
+    const data = await res.json();
+    
+    // 백엔드에서 준 답변을 화면에 표시
+    if (data.reply) {
+      resp.innerHTML = data.reply;
+    } else {
+      resp.innerHTML = '<span style="color:red">⚠️ 답변을 불러오지 못했습니다.</span>';
+    }
+  } catch (err) {
+    console.error(err);
+    resp.innerHTML = '<span style="color:red">⚠️ AI 연결에 실패했습니다. 네트워크 상태나 서버 설정을 확인해 주세요.</span>';
+  }
+}

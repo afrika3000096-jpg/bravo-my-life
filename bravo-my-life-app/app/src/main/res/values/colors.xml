@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 앱 메인 컬러: 따뜻한 황금빛 앰버 -->
+    <color name="colorPrimary">#D4820A</color>
+    <color name="colorPrimaryDark">#A05C00</color>
+    <color name="colorAccent">#F5C842</color>
+    <color name="splashBackground">#FDF3E0</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#2A1F0E</color>
+</resources>

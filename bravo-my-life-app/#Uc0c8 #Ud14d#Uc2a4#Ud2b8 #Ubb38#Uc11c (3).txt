@@ -1,0 +1,61 @@
+onst express = require('express');
+const cors = require('cors');
+const { GoogleGenAI } = require('@google/genai'); // 최신 구글 공식 SDK
+require('dotenv').config();
+
+const app = express();
+
+// 미들웨어 설정
+app.use(express.json());
+app.use(cors()); // 앱(웹뷰) 환경에서 접속 가능하도록 CORS 허용
+
+// API 키 확인 및 Gemini 클라이언트 초기화
+const apiKey = process.env.GEMINI_API_KEY;
+if (!apiKey) {
+    console.error("⚠️ 경고: GEMINI_API_KEY가 .env 파일이나 환경 변수에 세팅되지 않았습니다.");
+}
+const ai = new GoogleGenAI({ apiKey: apiKey });
+
+// 기본 상태 체크 라우트
+app.get('/', (req, res) => {
+    res.send('🌿 인생봄날 Gemini AI 백엔드 서버가 정상 작동 중입니다.');
+});
+
+// ── Gemini AI 일기 이어쓰기 라우트 ──
+app.post('/api/ask-ai', async (req, res) => {
+    try {
+        const { text } = req.body; // 프론트엔드에서 보낸 일기 본문
+
+        if (!text || text.trim().length === 0) {
+            return res.status(400).json({ error: '일기 내용이 비어 있습니다.' });
+        }
+
+        // Gemini 2.5 Flash 모델 호출 (빠르고 비용 효율적)
+        const response = await ai.models.generateContent({
+            model: 'gemini-2.5-flash',
+            contents: `다음 어르신의 일기를 읽고, 이어서 2~3문장을 자연스럽고 따뜻하게 이어 써주세요:\n\n"${text}"`,
+            config: {
+                // 시스템 지침(System Instruction)을 통해 AI에게 역할 부여
+                systemInstruction: '당신은 따뜻하고 공감 능력이 뛰어난 어르신 일기 도우미입니다. 문체는 반드시 정중한 존댓말로, 어르신의 감정을 깊이 공감하며 하루를 포근하게 마무리하는 느낌으로 써주세요. 절대로 앞에 어르신이 쓰신 내용을 그대로 반복하지 마세요.',
+                temperature: 0.7,
+                maxOutputTokens: 1000,
+            },
+        });
+
+        // 결과 텍스트 추출
+        const replyText = response.text;
+        
+        // 프론트엔드가 인지할 수 있는 포맷으로 응답 전달
+        res.json({ reply: replyText });
+
+    } catch (error) {
+        console.error('Gemini API 요청 처리 중 오류 발생:', error);
+        res.status(500).json({ error: 'Gemini AI 처리 중 오류가 발생했습니다.' });
+    }
+});
+
+// 포트 설정 및 서버 시작
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`🚀 인생봄날 Gemini 서버가 포트 ${PORT}에서 작동을 시작했습니다.`);
+});

@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.mystoryapp.haengbok'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.mystoryapp.haengbok"
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+
+        // 앱 이름 (한국어)
+        resValue "string", "app_name", "브라보 마이 라이프"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // 서명 설정: 실제 배포 시 keystore 정보 입력
+            // signingConfig signingConfigs.release
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    // TWA (Trusted Web Activity) 핵심 라이브러리
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
